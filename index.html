@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SciMed Hub | 医学科研平台</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ============================================
+           CSS Variables & Reset
+        ============================================ */
+        :root {
+            --primary: #0a192f;
+            --secondary: #112240;
+            --tertiary: #1d3461;
+            --accent: #64ffda;
+            --accent-2: #7b68ee;
+            --accent-3: #f093fb;
+            --text: #ccd6f6;
+            --text-light: #8892b0;
+            --white: #ffffff;
+            --gradient-primary: linear-gradient(135deg, #0a192f 0%, #1a1a3e 50%, #0f2027 100%);
+            --gradient-accent: linear-gradient(135deg, #64ffda 0%, #7b68ee 50%, #f093fb 100%);
+            --shadow-sm: 0 2px 10px rgba(100, 255, 218, 0.1);
+            --shadow-md: 0 10px 40px rgba(100, 255, 218, 0.15);
+            --shadow-lg: 0 20px 60px rgba(100, 255, 218, 0.2);
+            --transition-fast: 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-smooth: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --transition-bounce: 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+            cursor: none;
+        }
+
+        button {
+            border: none;
+            background: none;
+            cursor: none;
+            font-family: inherit;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* ============================================
+           Custom Cursor
+        ============================================ */
+        .cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hover {
+            transform: translate(-50%, -50%) scale(1.5);
+            border-color: var(--accent-2);
+            background: rgba(123, 104, 238, 0.1);
+        }
+
+        .cursor.clicking {
+            transform: translate(-50%, -50%) scale(0.8);
+        }
+
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            .cursor, .cursor-dot { display: none; }
+            a, button { cursor: pointer; }
+        }
+
+        /* ============================================
+           Navigation
+        ============================================ */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-smooth);
+        }
+
+        .nav.scrolled {
+            background: rgba(10, 25, 47, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 5%;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            position: relative;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-light);
+            transition: var(--transition-fast);
+            padding: 0.5rem 0;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-accent);
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: 1px solid var(--accent);
+            border-radius: 50px;
+            color: var(--accent);
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+
+        .nav-cta:hover {
+            background: var(--accent);
+            color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 5px;
+        }
+
+        .menu-toggle span {
+            width: 25px;
+            height: 2px;
+            background: var(--text);
+            transition: var(--transition-smooth);
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: var(--secondary);
+                flex-direction: column;
+                justify-content: center;
+                gap: 2rem;
+                transition: var(--transition-smooth);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+        }
+
+        /* ============================================
+           Hero Section
+        ============================================ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 6rem 5%;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+        }
+
+        /* Animated Particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+            50% { transform: translateY(-100vh) translateX(50px); opacity: 0.8; }
+        }
+
+        /* DNA Helix Animation */
+        .dna-helix {
+            position: absolute;
+            right: 10%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 200px;
+            height: 400px;
+            opacity: 0.3;
+        }
+
+        .helix-strand {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .helix-point {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: helix-rotate 8s linear infinite;
+        }
+
+        .helix-point:nth-child(odd) {
+            background: var(--accent);
+        }
+
+        .helix-point:nth-child(even) {
+            background: var(--accent-2);
+        }
+
+        @keyframes helix-rotate {
+            0% { transform: translateX(0) scale(1); }
+            25% { transform: translateX(80px) scale(1.2); }
+            50% { transform: translateX(0) scale(1); }
+            75% { transform: translateX(-80px) scale(1.2); }
+            100% { transform: translateX(0) scale(1); }
+        }
+
+        /* Molecule Decoration */
+        .molecule {
+            position: absolute;
+            left: 5%;
+            top: 30%;
+            opacity: 0.2;
+        }
+
+        .molecule svg {
+            width: 150px;
+            height: 150px;
+            animation: molecule-spin 20s linear infinite;
+        }
+
+        @keyframes molecule-spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(100, 255, 218, 0.1);
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -2px;
+        }
+
+        .hero-title .gradient-text {
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-light);
+            margin-bottom: 3rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.8;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-accent);
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--text-light);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        .scroll-indicator svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           Section Common Styles
+        ============================================ */
+        section {
+            padding: 8rem 5%;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-label {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -1px;
+        }
+
+        .section-desc {
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Wave Divider */
+        .wave-divider {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 100px;
+            overflow: hidden;
+        }
+
+        .wave-divider svg {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ============================================
+           Services Section
+        ============================================ */
+        .services {
+            background: var(--secondary);
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: var(--primary);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gradient-accent);
+            transform: scaleX(0);
+            transition: var(--transition-smooth);
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(100, 255, 218, 0.3);
+        }
+
+        .service-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: rgba(100, 255, 218, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .service-card:hover .service-icon {
+            background: var(--accent);
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .service-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--accent);
+            transition: var(--transition-smooth);
+        }
+
+        .service-card:hover .service-icon svg {
+            fill: var(--primary);
+        }
+
+        .service-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .service-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .service-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.5rem 1rem;
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            transition: var(--transition-fast);
+        }
+
+        .service-link:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        /* Database Cards */
+        .database-section {
+            margin-top: 4rem;
+        }
+
+        .database-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .database-card {
+            background: var(--primary);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: var(--transition-smooth);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .database-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-accent);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .database-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .database-card:hover::after {
+            opacity: 0.05;
+        }
+
+        .database-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .database-desc {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ============================================
+           Case Studio Section
+        ============================================ */
+        .cases {
+            background: var(--primary);
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .case-card {
+            background: var(--secondary);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+
+        .case-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .case-thumbnail {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(135deg, var(--tertiary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .case-thumbnail::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2364ffda' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .play-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-bounce);
+            z-index: 1;
+        }
+
+        .case-card:hover .play-btn {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .play-btn svg {
+            width: 30px;
+            height: 30px;
+            fill: var(--primary);
+            margin-left: 3px;
+        }
+
+        .case-content {
+            padding: 1.5rem;
+        }
+
+        .case-category {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(100, 255, 218, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .case-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .case-author {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .author-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--primary);
+        }
+
+        .author-name {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .case-stats {
+            display: flex;
+            gap: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            transition: var(--transition-fast);
+        }
+
+        .stat:hover {
+            color: var(--accent);
+        }
+
+        .stat svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Comments Preview */
+        .comments-preview {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(10, 25, 47, 0.5);
+            border-radius: 10px;
+        }
+
+        .comment-item {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .comment-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .comment-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--accent-2);
+            flex-shrink: 0;
+        }
+
+        .comment-text {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* ============================================
+           About Section
+        ============================================ */
+        .about {
+            background: var(--secondary);
+            position: relative;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: center;
+        }
+
+        .about-text h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-text p {
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .about-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(100, 255, 218, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .feature-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--accent);
+        }
+
+        .feature-text h4 {
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .feature-text p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        /* Stats Counter */
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: var(--primary);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: var(--transition-smooth);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            margin-top: 4rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 30px;
+            bottom: -2rem;
+            width: 2px;
+            background: rgba(100, 255, 218, 0.2);
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--accent);
+            flex-shrink: 0;
+            margin-top: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-year {
+            font-size: 0.85rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 900px) {
+            .about-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        /* ============================================
+           Contact Section
+        ============================================ */
+        .contact {
+            background: var(--primary);
+        }
+
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .contact-info h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-info p {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+            font-size: 1.05rem;
+        }
+
+        .contact-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .contact-method {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .method-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: rgba(100, 255, 218, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .contact-method:hover .method-icon {
+            background: var(--accent);
+        }
+
+        .method-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--accent);
+            transition: var(--transition-smooth);
+        }
+
+        .contact-method:hover .method-icon svg {
+            fill: var(--primary);
+        }
+
+        .method-text h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .method-text p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            background: var(--secondary);
+            padding: 2.5rem;
+            border-radius: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-label {
+            position: absolute;
+            top: 1rem;
+            left: 1.25rem;
+            color: var(--text-light);
+            font-size: 0.95rem;
+            transition: var(--transition-fast);
+            pointer-events: none;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1.25rem;
+            background: var(--primary);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            border-radius: 15px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            top: -0.5rem;
+            left: 1rem;
+            font-size: 0.75rem;
+            background: var(--secondary);
+            padding: 0 0.5rem;
+            color: var(--accent);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 1.25rem;
+            background: var(--gradient-accent);
+            border-radius: 15px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .form-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Map Placeholder */
+        .map-placeholder {
+            margin-top: 2rem;
+            height: 200px;
+            background: var(--secondary);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .map-placeholder svg {
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 900px) {
+            .contact-wrapper {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+        }
+
+        /* ============================================
+           Footer
+        ============================================ */
+        .footer {
+            background: var(--secondary);
+            padding: 4rem 5% 2rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand {
+            max-width: 300px;
+        }
+
+        .footer-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .footer-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(100, 255, 218, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .social-link:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .social-link svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--accent);
+            transition: var(--transition-smooth);
+        }
+
+        .social-link:hover svg {
+            fill: var(--primary);
+        }
+
+        .footer-links h4 {
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links ul {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .footer-links a {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            transition: var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid rgba(100, 255, 218, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-copyright {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+
+        .footer-legal {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-legal a {
+            color: var(--text-light);
+            font-size: 0.85rem;
+            transition: var(--transition-fast);
+        }
+
+        .footer-legal a:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 900px) {
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* ============================================
+           Animation Classes
+        ============================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Delay classes */
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+        .delay-4 { transition-delay: 0.4s; }
+        .delay-5 { transition-delay: 0.5s; }
+
+        /* ============================================
+           Mobile Menu Overlay
+        ============================================ */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 25, 47, 0.9);
+            z-index: 999;
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .mobile-overlay.active {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-overlay {
+                display: block;
+            }
+        }
+
+        /* ============================================
+           Glow Effect for Hero
+        ============================================ */
+        .glow-effect {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(100, 255, 218, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+            transition: transform 0.3s ease-out;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <a href="#" class="nav-logo">SciMed Hub</a>
+        <ul class="nav-links">
+            <li><a href="#services" class="nav-link">服务</a></li>
+            <li><a href="#cases" class="nav-link">案例</a></li>
+            <li><a href="#about" class="nav-link">关于</a></li>
+            <li><a href="#contact" class="nav-link">联系</a></li>
+            <li><a href="#" class="nav-cta">开始探索</a></li>
+        </ul>
+        <button class="menu-toggle" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <!-- Particles -->
+            <div class="particles" id="particles"></div>
+
+            <!-- DNA Helix -->
+            <div class="dna-helix">
+                <div class="helix-strand" id="helix"></div>
+            </div>
+
+            <!-- Molecule -->
+            <div class="molecule">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="20" r="10" fill="#64ffda"/>
+                    <circle cx="20" cy="80" r="10" fill="#7b68ee"/>
+                    <circle cx="80" cy="80" r="10" fill="#f093fb"/>
+                    <line x1="50" y1="30" x2="25" y2="70" stroke="#64ffda" stroke-width="2"/>
+                    <line x1="50" y1="30" x2="75" y2="70" stroke="#64ffda" stroke-width="2"/>
+                    <line x1="30" y1="80" x2="70" y2="80" stroke="#7b68ee" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <!-- Glow Effect -->
+            <div class="glow-effect" id="glow"></div>
+        </div>
+
+        <div class="hero-content">
+            <span class="hero-badge">探索医学科研的无限可能</span>
+            <h1 class="hero-title">
+                打破知识壁垒<br>
+                <span class="gradient-text">开启科研之旅</span>
+            </h1>
+            <p class="hero-subtitle">
+                我们深耕医学科研与生信研究，为科研小白、临床医生和生信研究者提供专业、可靠的研究平台与资源
+            </p>
+            <div class="hero-buttons">
+                <a href="#services" class="btn btn-primary">
+                    探索数据库
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <a href="#cases" class="btn btn-secondary">观看教程</a>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>向下滚动</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="section-header">
+            <span class="section-label">我们的服务</span>
+            <h2 class="section-title">一站式科研平台</h2>
+            <p class="section-desc">整合海量医学数据库，提供专业教学资源，构建活跃的科研社区</p>
+        </div>
+
+        <div class="services-grid">
+            <!-- Service 1 -->
+            <div class="service-card reveal">
+                <div class="service-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>
+                    </svg>
+                </div>
+                <h3 class="service-title">医学数据库导航</h3>
+                <p class="service-desc">整合NCBI、TCGA、GEO等权威数据库，快速检索海量医学研究数据</p>
+                <div class="service-links">
+                    <a href="#" class="service-link">PubMed</a>
+                    <a href="#" class="service-link">TCGA</a>
+                    <a href="#" class="service-link">GEO</a>
+                </div>
+            </div>
+
+            <!-- Service 2 -->
+            <div class="service-card reveal delay-1">
+                <div class="service-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <h3 class="service-title">视频教学中心</h3>
+                <p class="service-desc">从入门到精通，系统化的科研方法与生信分析视频教程</p>
+                <div class="service-links">
+                    <a href="#" class="service-link">生信分析</a>
+                    <a href="#" class="service-link">临床统计</a>
+                </div>
+            </div>
+
+            <!-- Service 3 -->
+            <div class="service-card reveal delay-2">
+                <div class="service-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                </div>
+                <h3 class="service-title">科研社区</h3>
+                <p class="service-desc">加入专业领域社区，与同行交流经验，协作解决科研难题</p>
+                <div class="service-links">
+                    <a href="#" class="service-link">加入社区</a>
+                    <a href="#" class="service-link">话题讨论</a>
+                </div>
+            </div>
+
+            <!-- Service 4 -->
+            <div class="service-card reveal delay-3">
+                <div class="service-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                </div>
+                <h3 class="service-title">知识发布</h3>
+                <p class="service-desc">分享你的研究成果和教学视频，建立个人学术影响力</p>
+                <div class="service-links">
+                    <a href="#" class="service-link">发布视频</a>
+                    <a href="#" class="service-link">写文章</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Grid -->
+        <div class="database-section">
+            <div class="section-header" style="margin-top: 4rem;">
+                <span class="section-label">热门数据库</span>
+                <h2 class="section-title">快速访问权威数据库</h2>
+            </div>
+            <div class="database-grid">
+                <a href="#" class="database-card reveal">
+                    <h4 class="database-name">NCBI/PubMed</h4>
+                    <p class="database-desc">生物医学文献</p>
+                </a>
+                <a href="#" class="database-card reveal delay-1">
+                    <h4 class="database-name">TCGA</h4>
+                    <p class="database-desc">癌症基因组图谱</p>
+                </a>
+                <a href="#" class="database-card reveal delay-2">
+                    <h4 class="database-name">GEO</h4>
+                    <p class="database-desc">基因表达数据库</p>
+                </a>
+                <a href="#" class="database-card reveal delay-3">
+                    <h4 class="database-name">UniProt</h4>
+                    <p class="database-desc">蛋白质数据库</p>
+                </a>
+                <a href="#" class="database-card reveal delay-4">
+                    <h4 class="database-name">ClinVar</h4>
+                    <p class="database-desc">临床变异注释</p>
+                </a>
+                <a href="#" class="database-card reveal delay-5">
+                    <h4 class="database-name">PharmGKB</h4>
+                    <p class="database-desc">药物基因组学</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Wave Divider -->
+        <div class="wave-divider">
+            <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
+                <path fill="#0a192f" d="M0,40 C360,100 1080,0 1440,60 L1440,100 L0,100 Z"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Case Studio Section -->
+    <section class="cases" id="cases">
+        <div class="section-header">
+            <span class="section-label">精选案例</span>
+            <h2 class="section-title">热门教学视频</h2>
+            <p class="section-desc">来自社区贡献者的优质科研教学内容</p>
+        </div>
+
+        <div class="cases-grid">
+            <!-- Case 1 -->
+            <div class="case-card reveal">
+                <div class="case-thumbnail">
+                    <button class="play-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="case-content">
+                    <span class="case-category">生信分析</span>
+                    <h3 class="case-title">TCGA数据挖掘实战：从零开始分析癌症基因表达</h3>
+                    <div class="case-author">
+                        <span class="author-avatar">李</span>
+                        <span class="author-name">李明博士</span>
+                    </div>
+                    <div class="case-stats">
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            12.5K
+                        </span>
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            856
+                        </span>
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                            234
+                        </span>
+                    </div>
+                    <div class="comments-preview">
+                        <div class="comment-item">
+                            <div class="comment-avatar"></div>
+                            <p class="comment-text">讲解非常清晰，终于搞懂了差异表达分析！</p>
+                        </div>
+                        <div class="comment-item">
+                            <div class="comment-avatar" style="background: var(--accent-3);"></div>
+                            <p class="comment-text">求更新后续的生存分析教程～</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case 2 -->
+            <div class="case-card reveal delay-1">
+                <div class="case-thumbnail">
+                    <button class="play-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="case-content">
+                    <span class="case-category">临床统计</span>
+                    <h3 class="case-title">SPSS临床数据分析：统计方法选择与结果解读</h3>
+                    <div class="case-author">
+                        <span class="author-avatar" style="background: var(--accent-2);">王</span>
+                        <span class="author-name">王雪教授</span>
+                    </div>
+                    <div class="case-stats">
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            8.3K
+                        </span>
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            512
+                        </span>
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                            178
+                        </span>
+                    </div>
+                    <div class="comments-preview">
+                        <div class="comment-item">
+                            <div class="comment-avatar" style="background: var(--accent);"></div>
+                            <p class="comment-text">临床研究必备！收藏了反复看</p>
+                        </div>
+                        <div class="comment-item">
+                            <div class="comment-avatar"></div>
+                            <p class="comment-text">P值解释那块太实用了</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case 3 -->
+            <div class="case-card reveal delay-2">
+                <div class="case-thumbnail">
+                    <button class="play-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="case-content">
+                    <span class="case-category">论文写作</span>
+                    <h3 class="case-title">SCI论文写作技巧：从投稿到发表的完整指南</h3>
+                    <div class="case-author">
+                        <span class="author-avatar" style="background: var(--accent-3);">张</span>
+                        <span class="author-name">张伟研究员</span>
+                    </div>
+                    <div class="case-stats">
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                            15.2K
+                        </span>
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            1.2K
+                        </span>
+                        <span class="stat">
+                            <svg viewBox="0 0 24 24"><path d="M21.99 4c0-1.1-.89-2-1.99-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4-.01-18z"/></svg>
+                            456
+                        </span>
+                    </div>
+                    <div class="comments-preview">
+                        <div class="comment-item">
+                            <div class="comment-avatar" style="background: var(--accent-2);"></div>
+                            <p class="comment-text">审稿意见回复那节太有价值了！</p>
+                        </div>
+                        <div class="comment-item">
+                            <div class="comment-avatar"></div>
+                            <p class="comment-text">第一篇SCI顺利接收，感谢老师</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="section-header">
+            <span class="section-label">关于我们</span>
+            <h2 class="section-title">推动医学科研民主化</h2>
+            <p class="section-desc">我们相信每一位科研工作者都值得拥有专业的工具和知识</p>
+        </div>
+
+        <div class="about-content">
+            <div class="about-text reveal-left">
+                <h3>我们的使命</h3>
+                <p>
+                    SciMed Hub 致力于打破医学科研领域的知识壁垒，为初入科研领域的研究者、临床医生和生信分析师提供专业、可靠的研究平台。
+                </p>
+                <p>
+                    我们整合了全球权威的医学数据库资源，构建了活跃的科研社区，让每一位成员都能快速获取所需知识、与同行协作交流、提升科研能力。
+                </p>
+
+                <div class="about-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <h4>专业可靠</h4>
+                            <p>精选权威数据源</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <h4>社区驱动</h4>
+                            <p>知识共享互助</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <h4>质量保证</h4>
+                            <p>专家审核内容</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/>
+                            </svg>
+                        </div>
+                        <div class="feature-text">
+                            <h4>开放包容</h4>
+                            <p>欢迎所有研究者</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="about-stats reveal-right">
+                <div class="stat-card">
+                    <div class="stat-number" data-target="50000">0</div>
+                    <div class="stat-label">注册用户</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="120">0</div>
+                    <div class="stat-label">数据库接入</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="2800">0</div>
+                    <div class="stat-label">教学视频</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-target="150">0</div>
+                    <div class="stat-label">专业社区</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline reveal">
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2021</span>
+                    <h4 class="timeline-title">平台成立</h4>
+                    <p class="timeline-desc">SciMed Hub 正式上线，首批接入50个核心医学数据库</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2022</span>
+                    <h4 class="timeline-title">社区功能上线</h4>
+                    <p class="timeline-desc">开放用户社区和视频发布功能，注册用户突破1万</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2023</span>
+                    <h4 class="timeline-title">快速发展</h4>
+                    <p class="timeline-desc">与多家医疗机构达成合作，教学视频库突破2000+</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">2024</span>
+                    <h4 class="timeline-title">生态完善</h4>
+                    <p class="timeline-desc">推出AI辅助分析工具，构建完整的科研服务生态</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="section-header">
+            <span class="section-label">联系我们</span>
+            <h2 class="section-title">开启合作之旅</h2>
+            <p class="section-desc">有任何问题或合作意向，欢迎随时联系我们</p>
+        </div>
+
+        <div class="contact-wrapper">
+            <div class="contact-info reveal-left">
+                <h3>与我们取得联系</h3>
+                <p>无论您是想了解更多关于平台的信息，还是有合作提案，我们的团队随时准备为您提供帮助。</p>
+
+                <div class="contact-methods">
+                    <div class="contact-method">
+                        <div class="method-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                            </svg>
+                        </div>
+                        <div class="method-text">
+                            <h4>邮箱</h4>
+                            <p>contact@scimedhub.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-method">
+                        <div class="method-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                        </div>
+                        <div class="method-text">
+                            <h4>电话</h4>
+                            <p>+86 400-888-9999</p>
+                        </div>
+                    </div>
+                    <div class="contact-method">
+                        <div class="method-icon">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                        </div>
+                        <div class="method-text">
+                            <h4>地址</h4>
+                            <p>北京市海淀区中关村科技园</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="map-placeholder">
+                    <svg viewBox="0 0 400 200">
+                        <defs>
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#64ffda" stroke-width="0.5" opacity="0.3"/>
+                            </pattern>
+                        </defs>
+                        <rect width="400" height="200" fill="url(#grid)"/>
+                        <circle cx="200" cy="100" r="30" fill="none" stroke="#64ffda" stroke-width="2" opacity="0.5">
+                            <animate attributeName="r" values="20;40;20" dur="3s" repeatCount="indefinite"/>
+                            <animate attributeName="opacity" values="0.5;0.1;0.5" dur="3s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="200" cy="100" r="8" fill="#64ffda"/>
+                        <text x="200" y="140" text-anchor="middle" fill="#64ffda" font-size="12">SciMed Hub</text>
+                    </svg>
+                </div>
+            </div>
+
+            <form class="contact-form reveal-right">
+                <div class="form-group">
+                    <input type="text" class="form-input" id="name" placeholder=" " required>
+                    <label class="form-label" for="name">您的姓名</label>
+                </div>
+                <div class="form-group">
+                    <input type="email" class="form-input" id="email" placeholder=" " required>
+                    <label class="form-label" for="email">电子邮箱</label>
+                </div>
+                <div class="form-group">
+                    <input type="text" class="form-input" id="subject" placeholder=" ">
+                    <label class="form-label" for="subject">主题</label>
+                </div>
+                <div class="form-group">
+                    <textarea class="form-input form-textarea" id="message" placeholder=" " required></textarea>
+                    <label class="form-label" for="message">您的留言</label>
+                </div>
+                <button type="submit" class="form-submit">发送消息</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="footer-logo">SciMed Hub</div>
+                <p class="footer-desc">打破知识壁垒，开启科研之旅。我们致力于为每一位医学科研工作者提供专业、可靠的研究平台。</p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="WeChat">
+                        <svg viewBox="0 0 24 24"><path d="M8.5 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm5.5 4c0 2.5-2.5 4.5-5.5 4.5-.7 0-1.4-.1-2-.3l-2 1-.2-1.5c-1.5-1-2.3-2.5-2.3-4.2 0-2.5 2.5-4.5 5.5-4.5s5.5 2 5.5 4.5zm-8.5-.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm4 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Weibo">
+                        <svg viewBox="0 0 24 24"><path d="M10.5 17.5c-3.5.5-6.5-1-6.5-3.5s2.5-5 6-5.5c3.5-.5 6.5 1 6.5 3.5s-2.5 5-6 5.5zm-.5-7c-2.5.3-4 2-4 3.5s1.5 2.5 4 2c2.5-.3 4-2 4-3.5s-1.5-2.5-4-2z"/><circle cx="10" cy="14" r="2"/><path d="M18.5 5.5c-1-1-2.5-1.5-4-1l-.5.2.3.9.5-.2c1-.3 2 0 2.5.7.5.7.5 1.7-.2 2.5l-.3.3.7.7.3-.3c1-1.2 1-2.8.2-3.8zM16 7.5c-.5-.5-1-.7-1.7-.5l-.3.1.2.8.3-.1c.3-.1.7 0 1 .3.3.3.3.7.1 1l-.1.3.8.2.1-.3c.3-.7.2-1.3-.4-1.8z"/></svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="GitHub">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Bilibili">
+                        <svg viewBox="0 0 24 24"><path d="M6.5 5.5L3 9l2 2 3.5-3.5L12 11l3.5-3.5L19 11l2-2-3.5-3.5L17 2h-2l1.5 3.5h-9L9 2H7l-.5 3.5zM5 13v6c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-6H5zm5 2h4v2h-4v-2z"/></svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-links">
+                <h4>数据库</h4>
+                <ul>
+                    <li><a href="#">PubMed</a></li>
+                    <li><a href="#">TCGA</a></li>
+                    <li><a href="#">GEO</a></li>
+                    <li><a href="#">UniProt</a></li>
+                    <li><a href="#">ClinVar</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>学习</h4>
+                <ul>
+                    <li><a href="#">生信分析</a></li>
+                    <li><a href="#">临床统计</a></li>
+                    <li><a href="#">论文写作</a></li>
+                    <li><a href="#">工具教程</a></li>
+                    <li><a href="#">入门指南</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-links">
+                <h4>社区</h4>
+                <ul>
+                    <li><a href="#">讨论区</a></li>
+                    <li><a href="#">问答</a></li>
+                    <li><a href="#">活动</a></li>
+                    <li><a href="#">贡献指南</a></li>
+                    <li><a href="#">帮助中心</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p class="footer-copyright">&copy; 2024 SciMed Hub. All rights reserved.</p>
+            <div class="footer-legal">
+                <a href="#">隐私政策</a>
+                <a href="#">服务条款</a>
+                <a href="#">Cookie设置</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================
+        // Custom Cursor
+        // ============================================
+        const cursor = document.querySelector('.cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+        });
+
+        // Smooth cursor follow
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            cursor.style.left = cursorX + 'px';
+            cursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Cursor hover effects
+        const hoverElements = document.querySelectorAll('a, button, .service-card, .case-card, .database-card, .stat-card');
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Cursor click effect
+        document.addEventListener('mousedown', () => cursor.classList.add('clicking'));
+        document.addEventListener('mouseup', () => cursor.classList.remove('clicking'));
+
+        // ============================================
+        // Hero Glow Effect
+        // ============================================
+        const glow = document.getElementById('glow');
+        const hero = document.querySelector('.hero');
+
+        hero.addEventListener('mousemove', (e) => {
+            const rect = hero.getBoundingClientRect();
+            const x = e.clientX - rect.left - 300;
+            const y = e.clientY - rect.top - 300;
+            glow.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        // ============================================
+        // Generate Particles
+        // ============================================
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // ============================================
+        // Generate DNA Helix
+        // ============================================
+        const helix = document.getElementById('helix');
+        for (let i = 0; i < 15; i++) {
+            const point1 = document.createElement('div');
+            const point2 = document.createElement('div');
+            point1.className = 'helix-point';
+            point2.className = 'helix-point';
+            point1.style.top = (i * 28) + 'px';
+            point2.style.top = (i * 28) + 'px';
+            point1.style.left = '50%';
+            point2.style.left = '50%';
+            point1.style.animationDelay = (i * 0.3) + 's';
+            point2.style.animationDelay = (i * 0.3 + 0.5) + 's';
+            helix.appendChild(point1);
+            helix.appendChild(point2);
+        }
+
+        // ============================================
+        // Navigation
+        // ============================================
+        const nav = document.querySelector('.nav');
+        const menuToggle = document.querySelector('.menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        const mobileOverlay = document.querySelector('.mobile-overlay');
+
+        // Scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Mobile menu toggle
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+            mobileOverlay.classList.toggle('active');
+        });
+
+        mobileOverlay.addEventListener('click', () => {
+            menuToggle.classList.remove('active');
+            navLinks.classList.remove('active');
+            mobileOverlay.classList.remove('active');
+        });
+
+        // ============================================
+        // Scroll Reveal Animation
+        // ============================================
+        const revealElements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // ============================================
+        // Counter Animation
+        // ============================================
+        const statNumbers = document.querySelectorAll('.stat-number');
+        let countersAnimated = false;
+
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !countersAnimated) {
+                    countersAnimated = true;
+                    statNumbers.forEach(num => {
+                        const target = parseInt(num.dataset.target);
+                        const duration = 2000;
+                        const step = target / (duration / 16);
+                        let current = 0;
+
+                        const updateCounter = () => {
+                            current += step;
+                            if (current < target) {
+                                num.textContent = Math.floor(current).toLocaleString();
+                                requestAnimationFrame(updateCounter);
+                            } else {
+                                num.textContent = target.toLocaleString() + '+';
+                            }
+                        };
+                        updateCounter();
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const aboutStats = document.querySelector('.about-stats');
+        if (aboutStats) {
+            counterObserver.observe(aboutStats);
+        }
+
+        // ============================================
+        // Smooth Scroll
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    // Close mobile menu if open
+                    menuToggle.classList.remove('active');
+                    navLinks.classList.remove('active');
+                    mobileOverlay.classList.remove('active');
+                }
+            });
+        });
+
+        // ============================================
+        // Form Handling
+        // ============================================
+        const contactForm = document.querySelector('.contact-form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const submitBtn = this.querySelector('.form-submit');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = '发送中...';
+                submitBtn.disabled = true;
+
+                // Simulate form submission
+                setTimeout(() => {
+                    submitBtn.textContent = '发送成功!';
+                    submitBtn.style.background = 'linear-gradient(135deg, #64ffda 0%, #00d4aa 100%)';
+
+                    setTimeout(() => {
+                        submitBtn.textContent = originalText;
+                        submitBtn.disabled = false;
+                        submitBtn.style.background = '';
+                        this.reset();
+                    }, 2000);
+                }, 1500);
+            });
+        }
+
+        // ============================================
+        // Play Button Hover Effect
+        // ============================================
+        document.querySelectorAll('.play-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // In a real implementation, this would open a video modal
+                alert('视频播放功能即将上线！');
+            });
+        });
+
+        // ============================================
+        // Service Card Magnetic Effect
+        // ============================================
+        document.querySelectorAll('.service-card, .case-card, .database-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                card.style.transform = `translateY(-10px) rotateX(${-y * 0.05}deg) rotateY(${x * 0.05}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        // ============================================
+        // Keyboard Navigation
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                menuToggle.classList.remove('active');
+                navLinks.classList.remove('active');
+                mobileOverlay.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
